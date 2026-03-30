@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusCash – College Finance Tracker</title>
+  <meta name="description" content="CampusCash is a smart finance tracker built for college students. Track income, expenses, budgets, and savings goals in one beautiful dashboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">💸</div>
+        <span class="logo-text">CampusCash</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">&#9776;</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="transactions" id="nav-transactions">
+        <span class="nav-icon">💳</span><span class="nav-label">Transactions</span>
+      </a>
+      <a href="#" class="nav-item" data-page="budget" id="nav-budget">
+        <span class="nav-icon">🎯</span><span class="nav-label">Budget</span>
+      </a>
+      <a href="#" class="nav-item" data-page="savings" id="nav-savings">
+        <span class="nav-icon">🐖</span><span class="nav-label">Savings Goals</span>
+      </a>
+      <a href="#" class="nav-item" data-page="analytics" id="nav-analytics">
+        <span class="nav-icon">📊</span><span class="nav-label">Analytics</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-avatar">👤</div>
+      <div class="user-info">
+        <span class="user-name" id="userNameDisplay">College Student</span>
+        <span class="user-tag">Free Plan</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">&#9776;</button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="month-selector">
+          <button class="month-btn" id="prevMonth" aria-label="Previous month">&#8249;</button>
+          <span class="month-label" id="monthLabel">March 2026</span>
+          <button class="month-btn" id="nextMonth" aria-label="Next month">&#8250;</button>
+        </div>
+        <button class="btn btn-primary" id="openAddTransaction">+ Add Transaction</button>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <div class="page active" id="page-dashboard">
+      <!-- Stats Cards -->
+      <section class="stats-grid">
+        <div class="stat-card stat-income">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <span class="stat-label">Total Income</span>
+            <span class="stat-value" id="totalIncome">$0.00</span>
+          </div>
+          <div class="stat-trend" id="incomeTrend"></div>
+        </div>
+        <div class="stat-card stat-expenses">
+          <div class="stat-icon">📉</div>
+          <div class="stat-info">
+            <span class="stat-label">Total Expenses</span>
+            <span class="stat-value" id="totalExpenses">$0.00</span>
+          </div>
+          <div class="stat-trend" id="expensesTrend"></div>
+        </div>
+        <div class="stat-card stat-balance">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <span class="stat-label">Net Balance</span>
+            <span class="stat-value" id="netBalance">$0.00</span>
+          </div>
+          <div class="stat-trend" id="balanceTrend"></div>
+        </div>
+        <div class="stat-card stat-savings">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-info">
+            <span class="stat-label">Savings Rate</span>
+            <span class="stat-value" id="savingsRate">0%</span>
+          </div>
+          <div class="stat-trend" id="savingsTrend"></div>
+        </div>
+      </section>
+
+      <!-- Chart + Quick add -->
+      <section class="dashboard-grid">
+        <div class="card chart-card">
+          <div class="card-header">
+            <h2 class="card-title">Spending Overview</h2>
+            <div class="chart-tabs">
+              <button class="chart-tab active" data-chart="doughnut" id="tabDoughnut">Categories</button>
+              <button class="chart-tab" data-chart="bar" id="tabBar">Weekly</button>
+            </div>
+          </div>
+          <div class="chart-wrapper" id="chartWrapper">
+            <canvas id="mainChart"></canvas>
+            <div class="chart-empty" id="chartEmpty">
+              <span>🌱</span>
+              <p>No spending data yet.<br/>Add your first transaction!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card recent-card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Transactions</h2>
+            <a href="#" class="card-link" data-page="transactions">View all</a>
+          </div>
+          <ul class="transaction-list" id="recentTransactions">
+            <li class="empty-state">
+              <span>📭</span>
+              <p>No transactions yet</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Budget Preview -->
+      <section class="card budget-preview-card">
+        <div class="card-header">
+          <h2 class="card-title">Budget Status</h2>
+          <a href="#" class="card-link" data-page="budget">Manage Budgets</a>
+        </div>
+        <div class="budget-bars" id="budgetBars">
+          <div class="empty-state">
+            <span>🎯</span>
+            <p>No budgets set. <a href="#" data-page="budget">Create one!</a></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Transactions Page -->
+    <div class="page" id="page-transactions">
+      <div class="page-toolbar">
+        <div class="filters">
+          <select class="filter-select" id="filterType">
+            <option value="all">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <select class="filter-select" id="filterCategory">
+            <option value="all">All Categories</option>
+          </select>
+          <input type="search" class="search-input" id="searchTransactions" placeholder="Search transactions…" />
+        </div>
+        <div class="export-actions">
+          <button class="btn btn-ghost" id="exportCSV">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <ul class="transaction-list full" id="allTransactions">
+          <li class="empty-state">
+            <span>📭</span>
+            <p>No transactions yet</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Budget Page -->
+    <div class="page" id="page-budget">
+      <div class="page-toolbar">
+        <button class="btn btn-primary" id="openAddBudget">+ Add Budget</button>
+      </div>
+      <div class="budget-grid" id="budgetGrid">
+        <div class="empty-state card">
+          <span>🎯</span>
+          <p>Set spending limits for each category to stay on track.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Savings Page -->
+    <div class="page" id="page-savings">
+      <div class="page-toolbar">
+        <button class="btn btn-primary" id="openAddGoal">+ Add Goal</button>
+      </div>
+      <div class="savings-grid" id="savingsGrid">
+        <div class="empty-state card">
+          <span>🐖</span>
+          <p>Set savings goals for things you're working towards.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics Page -->
+    <div class="page" id="page-analytics">
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Monthly Spending Trend</h2></div>
+          <div class="chart-wrapper tall"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Category Breakdown</h2></div>
+          <div class="chart-wrapper tall"><canvas id="categoryChart"></canvas></div>
+        </div>
+        <div class="card full-width-card">
+          <div class="card-header"><h2 class="card-title">Income vs Expenses</h2></div>
+          <div class="chart-wrapper tall"><canvas id="incomeExpenseChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Add Transaction Modal -->
+  <div class="modal-overlay" id="addTransactionModal" aria-modal="true" role="dialog" aria-label="Add transaction">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Add Transaction</h2>
+        <button class="modal-close" id="closeAddTransaction" aria-label="Close">&times;</button>
+      </div>
+      <form id="transactionForm" class="modal-form">
+        <div class="form-tabs">
+          <button type="button" class="form-tab active" data-type="expense" id="tabExpense">💸 Expense</button>
+          <button type="button" class="form-tab" data-type="income" id="tabIncome">💵 Income</button>
+        </div>
+        <div class="form-group">
+          <label for="txAmount">Amount ($)</label>
+          <input type="number" id="txAmount" placeholder="0.00" min="0.01" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label for="txDescription">Description</label>
+          <input type="text" id="txDescription" placeholder="e.g. Grocery run, Netflix…" required maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label for="txCategory">Category</label>
+          <select id="txCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label for="txDate">Date</label>
+          <input type="date" id="txDate" required />
+        </div>
+        <div class="form-group">
+          <label for="txNote">Note (optional)</label>
+          <input type="text" id="txNote" placeholder="Any extra details…" maxlength="100" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelTransaction">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTransaction">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Budget Modal -->
+  <div class="modal-overlay" id="addBudgetModal" aria-modal="true" role="dialog" aria-label="Add budget">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Set Budget</h2>
+        <button class="modal-close" id="closeAddBudget" aria-label="Close">&times;</button>
+      </div>
+      <form id="budgetForm" class="modal-form">
+        <div class="form-group">
+          <label for="budgetCategory">Category</label>
+          <select id="budgetCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label for="budgetAmount">Monthly Limit ($)</label>
+          <input type="number" id="budgetAmount" placeholder="0.00" min="1" step="1" required />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelBudget">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Savings Goal Modal -->
+  <div class="modal-overlay" id="addGoalModal" aria-modal="true" role="dialog" aria-label="Add savings goal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">New Savings Goal</h2>
+        <button class="modal-close" id="closeAddGoal" aria-label="Close">&times;</button>
+      </div>
+      <form id="goalForm" class="modal-form">
+        <div class="form-group">
+          <label for="goalName">Goal Name</label>
+          <input type="text" id="goalName" placeholder="e.g. New Laptop, Spring Break…" required maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label for="goalEmoji">Icon</label>
+          <div class="emoji-picker" id="emojiPicker">
+            <span class="emoji-option selected" data-emoji="🎯">🎯</span>
+            <span class="emoji-option" data-emoji="💻">💻</span>
+            <span class="emoji-option" data-emoji="✈️">✈️</span>
+            <span class="emoji-option" data-emoji="🎓">🎓</span>
+            <span class="emoji-option" data-emoji="🚗">🚗</span>
+            <span class="emoji-option" data-emoji="📸">📸</span>
+            <span class="emoji-option" data-emoji="🎮">🎮</span>
+            <span class="emoji-option" data-emoji="🏋️">🏋️</span>
+            <span class="emoji-option" data-emoji="📚">📚</span>
+            <span class="emoji-option" data-emoji="🏠">🏠</span>
+          </div>
+          <input type="hidden" id="goalEmoji" value="🎯" />
+        </div>
+        <div class="form-group">
+          <label for="goalTarget">Target Amount ($)</label>
+          <input type="number" id="goalTarget" placeholder="0.00" min="1" step="1" required />
+        </div>
+        <div class="form-group">
+          <label for="goalCurrent">Current Savings ($)</label>
+          <input type="number" id="goalCurrent" placeholder="0.00" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label for="goalDeadline">Target Date (optional)</label>
+          <input type="date" id="goalDeadline" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelGoal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
